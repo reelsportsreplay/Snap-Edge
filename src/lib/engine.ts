@@ -244,7 +244,7 @@ export function formatHeight(inches: number | null): string {
 }
 
 export function parseHeight(raw: string): number | null {
-  const text = raw.trim().toLowerCase().replace(/″|”|"/g, "").replace(/′|’/g, "'");
+  const text = raw.trim().toLowerCase().replace(/\u2033|\u201d|"/g, "").replace(/\u2032|\u2019/g, "'");
   if (!text) return null;
   const split = text.match(/^(\d)\s*['\- ]\s*(\d{1,2})$/);
   if (split) {
