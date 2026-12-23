@@ -244,7 +244,7 @@ export function formatHeight(inches: number | null): string {
 }
 
 export function parseHeight(raw: string): number | null {
-  const text = raw.trim().toLowerCase().replace(/\u2033|\u201d|"/g, "").replace(/\u2032|\u2019/g, "'");
+  const text = raw.trim().toLowerCase().replace(/″|”|"/g, "").replace(/′|’/g, "'");
   if (!text) return null;
   const split = text.match(/^(\d)\s*['\- ]\s*(\d{1,2})$/);
   if (split) {
@@ -254,4 +254,370 @@ export function parseHeight(raw: string): number | null {
   const n = Number(text);
   if (Number.isFinite(n) && n >= 48 && n <= 90) return Math.round(n);
   return null;
+}
+
+type PairKind = "edge" | "interior" | "receiver" | "back";
+type Phase = "run" | "edge-run" | "pass" | "kick";
+
+const PAIRS: { label: string; kind: PairKind; off: string[]; def: string[] }[] = [
+  { label: "Left tackle vs end", kind: "edge", off: ["lt"], def: ["de"] },
+  { label: "Right tackle vs end", kind: "edge", off: ["rt"], def: ["de2"] },
+  { label: "Interior vs tackle", kind: "interior", off: ["ol"], def: ["dl"] },
+  { label: "Receiver vs corner", kind: "receiver", off: ["wr1"], def: ["cb"] },
+  { label: "Z vs corner", kind: "receiver", off: ["wr2"], def: ["cb2"] },
+  { label: "Back vs linebacker", kind: "back", off: ["rb"], def: ["lb"] },
+];
+
+function phaseOf(family: Family): Phase {
+  if (family === "kick" || family === "return") return "kick";
+  if (family === "run") return "run";
+  if (family === "perimeter") return "edge-run";
+  return "pass";
+}
+
+function traitEdge(off: number | null, def: number | null, per: number, cap: number, lowerBetter = false): number | null {
+  if (off == null || def == null || !Number.isFinite(off) || !Number.isFinite(def) || per <= 0) return null;
+  const diff = lowerBetter ? def - off : off - def;
+  if (diff === 0) return null;
+  return clamp(diff / per, -cap, cap);
+}
+
+function liftAvg(player: Player): number | null {
+  const lifts = [player.bench, player.squat, player.clean].filter((n): n is number => n != null && n > 0);
+  if (!lifts.length) return null;
+  return lifts.reduce((sum, n) => sum + n, 0) / lifts.length;
+}
+
+function lastName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts[parts.length - 1] || name;
+}
+
+function bodyText(player: Player): string {
+  const height = formatHeight(player.height);
+  const weight = player.weight ? `${player.weight} lb` : "";
+  return [height, weight].filter(Boolean).join(", ");
+}
+
+function playerIn(players: Player[], group: Record<string, string> | undefined, keys: string[], used: Set<string>): Player | undefined {
+  if (!group) return undefined;
+  for (const key of keys) {
+    const id = group[key];
+    if (!id || used.has(id)) continue;
+    const player = players.find((item) => item.id === id);
+    if (player) return player;
+  }
+  return undefined;
+}
+
+function pairStory(off: Player, def: Player, kind: PairKind, phase: Phase): string {
+  const bits: string[] = [];
+  if (off.weight && def.weight && Math.abs(off.weight - def.weight) >= 15) {
+    const gap = Math.abs(off.weight - def.weight);
+    const bigger = off.weight > def.weight ? off : def;
+    bits.push(`${lastName(bigger.name)} has ${gap} lb`);
+  }
+  if (off.ten != null && def.ten != null && Math.abs(off.ten - def.ten) >= 0.05) {
+    const fasterTime = Math.min(off.ten, def.ten);
+    const faster = off.ten < def.ten ? off : def;
+    bits.push(`${lastName(faster.name)} wins the 10-yard (${fasterTime.toFixed(2)})`);
+  } else if (off.shuttle != null && def.shuttle != null && Math.abs(off.shuttle - def.shuttle) >= 0.1) {
+    const fasterTime = Math.min(off.shuttle, def.shuttle);
+    const faster = off.shuttle < def.shuttle ? off : def;
+    bits.push(`${lastName(faster.name)} wins the shuttle (${fasterTime.toFixed(2)})`);
+  }
+  if (kind === "edge" && off.weight && def.weight && off.weight - def.weight >= 40) {
+    bits.push(phase === "pass" ? "A light end can still win the rush when he is faster" : "The heavy tackle should be able to move him on a run");
+  } else if (kind === "edge" && off.weight && def.weight && def.weight - off.weight >= 40) {
+    bits.push(phase === "pass" ? "That is a long day in protection" : "That is a hard edge to run at");
+  }
+  return bits.join(". ");
+}
+
+export function scoreMatchups(input: {
+  players: Player[];
+  offenseGroup: Record<string, string> | undefined;
+  defenseGroup: Record<string, string> | undefined;
+  family: Family;
+  gameType: GameType;
+}): { trench: number; skill: number; note: string; rows: Duel[] } {
+  const phase = phaseOf(input.family);
+  if (phase === "kick") return { trench: 0, skill: 0, note: "", rows: [] };
+  const flag = input.gameType === "flag" ? 0.35 : 1;
+  const usedOff = new Set<string>();
+  const usedDef = new Set<string>();
+  const rows: Duel[] = [];
+
+  for (const pair of PAIRS) {
+    const off = playerIn(input.players, input.offenseGroup, pair.off, usedOff);
+    const def = playerIn(input.players, input.defenseGroup, pair.def, usedDef);
+    if (!off || !def) continue;
+    const bits: number[] = [];
+    if (pair.kind === "edge" || pair.kind === "interior") {
+      const per = phase === "run" ? 18 : phase === "edge-run" ? 24 : 30;
+      const cap = phase === "run" ? 3.5 : phase === "edge-run" ? 2.2 : 1.8;
+      const weight = traitEdge(off.weight, def.weight, per, cap);
+      if (weight != null) bits.push(weight * flag);
+      if (pair.kind === "edge" && phase === "run") {
+        const leverage = traitEdge(off.height, def.height, 2, 1.2, true);
+        if (leverage != null) bits.push(leverage * flag);
+      }
+      if (pair.kind === "edge" && phase === "pass") {
+        const length = traitEdge(off.height, def.height, 3, 1.2);
+        if (length != null) bits.push(length);
+      }
+      const strength = traitEdge(liftAvg(off), liftAvg(def), phase === "pass" ? 50 : 40, phase === "pass" ? 1.2 : 1.5);
+      if (strength != null) bits.push(strength * flag);
+      const tenCap = phase === "pass" ? 3 : phase === "edge-run" ? 2.4 : 1.2;
+      const ten = traitEdge(off.ten, def.ten, phase === "pass" ? 0.06 : 0.08, tenCap, true);
+      if (ten != null) bits.push(ten);
+      const shuttleCap = phase === "pass" ? 2 : phase === "edge-run" ? 1.6 : 1;
+      const shuttle = traitEdge(off.shuttle, def.shuttle, phase === "pass" ? 0.12 : 0.15, shuttleCap, true);
+      if (shuttle != null) bits.push(shuttle);
+    } else if (pair.kind === "receiver") {
+      const ten = traitEdge(off.ten, def.ten, 0.05, 3, true);
+      if (ten != null) bits.push(ten);
+      const shuttle = traitEdge(off.shuttle, def.shuttle, 0.1, 2, true);
+      if (shuttle != null) bits.push(shuttle);
+      const heightCap = phase === "pass" ? 1.5 : 0.6;
+      const height = traitEdge(off.height, def.height, 2, heightCap);
+      if (height != null) bits.push(height * (phase === "pass" ? 1 : 0.5));
+    } else {
+      const ten = traitEdge(off.ten, def.ten, 0.06, phase === "pass" ? 0.8 : 2.5, true);
+      if (ten != null) bits.push(ten);
+      const shuttle = traitEdge(off.shuttle, def.shuttle, 0.12, phase === "pass" ? 0.6 : 1.5, true);
+      if (shuttle != null) bits.push(shuttle);
+      const weight = traitEdge(off.weight, def.weight, 20, phase === "run" ? 1.5 : 0.4);
+      if (weight != null) bits.push(weight * flag);
+    }
+    const points = Math.round(clamp(bits.reduce((sum, n) => sum + n, 0), -4, 4));
+    if (!points && !bits.length) continue;
+    usedOff.add(off.id);
+    usedDef.add(def.id);
+    const detail = pairStory(off, def, pair.kind, phase);
+    rows.push({
+      label: pair.label,
+      offName: off.name,
+      defName: def.name,
+      offBody: bodyText(off),
+      defBody: bodyText(def),
+      points,
+      detail,
+    });
+  }
+
+  rows.sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+  const trench = clamp(
+    rows.filter((row) => row.label.includes("tackle") || row.label.includes("Interior") || row.label.startsWith("Right") || row.label.startsWith("Left")).reduce((sum, row) => sum + row.points, 0),
+    -6,
+    6,
+  );
+  const skill = clamp(
+    rows.filter((row) => row.label.includes("corner") || row.label.includes("linebacker") || row.label.startsWith("Z") || row.label.startsWith("Receiver") || row.label.startsWith("Back")).reduce((sum, row) => sum + row.points, 0),
+    -4,
+    4,
+  );
+  const note = rows
+    .filter((row) => row.detail || row.offBody || row.defBody)
+    .slice(0, 2)
+    .map((row) => {
+      const bodies = [row.offBody && `${row.offName} (${row.offBody})`, row.defBody && `${row.defName} (${row.defBody})`]
+        .filter(Boolean)
+        .join(" vs ");
+      const sentence = `${row.label}: ${bodies || `${row.offName} vs ${row.defName}`}. ${row.detail}`.trim();
+      return sentence.endsWith(".") ? sentence : `${sentence}.`;
+    })
+    .join(" ");
+  return { trench, skill, note, rows };
+}
+
+export function rateWord(perspective: Perspective): string {
+  return perspective === "offense" ? "success" : "stop";
+}
+
+export function evaluate(input: EvalInput): Result {
+  const { play, look, gameType, perspective, context, players, assignments } = input;
+  const family = familyOf(play.concept);
+  const skill = family !== "kick" && family !== "return";
+  const base = play.baseOverride ?? schemeRate(play.concept, look.coverage);
+  const usingChart = play.baseOverride == null;
+
+  const mods: { label: string; amount: number }[] = [];
+  const push = (label: string, amount: number) => {
+    if (amount !== 0) mods.push({ label, amount });
+  };
+
+  push(look.front ? `Front (${look.front})` : "Front", skill ? frontMod(look.front, family, look.coverage) : 0);
+  push(`Pressure (${pressureLabel(look.pressure)})`, pressureMod(play.concept, family, look.pressure));
+  push("Package", packageMod(play.personnel, family));
+  push(gameType === "flag" ? "Flag adjustment" : "Look fit", rulesMod(gameType, play.concept, family, look.coverage));
+
+  const motionOn = context.motion && skill;
+  const man = isManCoverage(look.coverage);
+  if (motionOn) {
+    const press = look.coverage === "fpress";
+    push("Motion", press ? 5 : man ? 4 : 1);
+  }
+
+  const edge = strengthAdjust(context.ourStrength, context.oppStrength);
+  push("Team strength", perspective === "offense" ? edge : -edge);
+
+  const offAsg = assignments[playKey(play.id)];
+  const defAsg = assignments[lookKey(look.id)];
+  const offRoster =
+    perspective === "offense"
+      ? rosterMod(players, offAsg, slotsForConcept(play.concept), (pos) => isKeySkill(pos, family))
+      : { delta: 0, filled: 0 };
+  const defRoster =
+    perspective === "defense"
+      ? rosterMod(players, defAsg, slotsForLook(), (pos) => isKeyDefender(pos, family))
+      : { delta: 0, filled: 0 };
+  // Defender bumps are stored as positive "good defender" and then subtracted from offense success.
+  push("Our roster", perspective === "offense" ? offRoster.delta : -defRoster.delta);
+
+  const duel = scoreMatchups({
+    players,
+    offenseGroup: perspective === "offense" ? offAsg : assignments[oppPlayKey(play.id)],
+    defenseGroup: perspective === "defense" ? defAsg : assignments[oppLookKey(look.id)],
+    family,
+    gameType,
+  });
+  push("Trench matchups", duel.trench);
+  push("Skill matchups", duel.skill);
+
+  if (context.useStats) {
+    if (perspective === "offense") push("Counting stats", statMod(players, offAsg, family, "offense"));
+    else push("Counting stats", statMod(players, defAsg, family, "defense"));
+  }
+
+  push(weatherLabel(context.weather), weatherMod(context.weather, family, play.concept));
+  push("Situation", situationMod(play, context.situation));
+
+  let raw = base + mods.reduce((s, m) => s + m.amount, 0);
+  raw = Math.round(raw);
+  const offenseSuccess = clamp(raw, 8, 92);
+  const cap = offenseSuccess - raw;
+
+  const successParts = [
+    { label: usingChart ? "Scheme chart" : "Your base rate", amount: base, role: "base" as const },
+    ...mods.map((m) => ({ label: m.label, amount: m.amount, role: "mod" as const })),
+  ];
+  if (cap !== 0) successParts.push({ label: "Held in range", amount: cap, role: "mod" });
+
+  const forUs = perspective === "offense" ? offenseSuccess : 100 - offenseSuccess;
+  const parts =
+    perspective === "offense"
+      ? successParts
+      : successParts.map((part, index) =>
+          index === 0
+            ? {
+                ...part,
+                label: usingChart ? "Scheme stop rate" : "Your base, as a stop",
+                amount: 100 - part.amount,
+              }
+            : { ...part, amount: -part.amount },
+        );
+
+  const rosterFilled = perspective === "offense" ? offRoster.filled : defRoster.filled;
+  const hasSetting =
+    rosterFilled > 0 ||
+    play.situations.length > 0 ||
+    play.notes.trim().length > 0 ||
+    look.notes.trim().length > 0 ||
+    look.situations.length > 0 ||
+    context.weather !== "clear" ||
+    context.motion ||
+    context.useStats ||
+    context.ourStrength !== 0 ||
+    context.oppStrength !== 0 ||
+    context.situation !== "" ||
+    duel.rows.length > 0;
+
+  let confidence: Result["confidence"] = "estimated";
+  let confidenceReason = "Scheme chart only. Add your roster or a base rate you trust.";
+  if (play.baseOverride != null && rosterFilled > 0) {
+    confidence = "detailed";
+    confidenceReason = "Uses your base rate and the players on this call.";
+  } else if (play.baseOverride != null) {
+    confidence = "detailed";
+    confidenceReason = "Uses the base rate you entered. Modifiers still apply.";
+  } else if (hasSetting) {
+    confidence = "partial";
+    confidenceReason = rosterFilled
+      ? "Scheme chart, plus your roster and the settings above."
+      : "Scheme chart, plus your tags or game settings.";
+  }
+
+  const motionName = play.motionName.trim();
+  let motionNote = "";
+  let motionHint = "";
+  if (motionOn) {
+    const named = motionName ? `${motionName}. ` : "";
+    if (man) {
+      motionNote = `${named}Expect the defender to travel. Look for a late bump or a bust between corners.`;
+    } else if (look.pressure !== "none") {
+      motionNote = `${named}They may change the rush path. Have the hot answer or a check to the away run.`;
+    } else {
+      motionNote = `${named}Expect a bump, cloud, or banjo. The flat player widens with the motion.`;
+    }
+  } else if (motionName && skill) {
+    motionHint = `Drawn with ${motionName}. Turn motion on to count the check.`;
+  }
+
+  return {
+    forUs,
+    offenseSuccess,
+    confidence,
+    confidenceReason,
+    parts,
+    motionNote,
+    motionHint,
+    matchupNote: duel.note,
+    duels: duel.rows,
+  };
+}
+
+export function suggest(input: EvalInput): Suggestion[] {
+  const slots = input.perspective === "offense" ? slotsForConcept(input.play.concept) : slotsForLook();
+  const owner = input.perspective === "offense" ? playKey(input.play.id) : lookKey(input.look.id);
+  const current = { ...(input.assignments[owner] ?? {}) };
+  const base = evaluate(input).forUs;
+  const used = new Set(Object.values(current));
+  const out: Suggestion[] = [];
+
+  for (const slot of slots) {
+    for (const player of input.players) {
+      if ((player.club ?? "us") !== "us" || !playerFits(player, slot.pos) || used.has(player.id)) continue;
+      const next = { ...current, [slot.key]: player.id };
+      const result = evaluate({
+        ...input,
+        assignments: { ...input.assignments, [owner]: next },
+      });
+      const delta = result.forUs - base;
+      if (delta >= 1) {
+        out.push({
+          slotKey: slot.key,
+          slotLabel: slot.label,
+          playerId: player.id,
+          playerName: player.name,
+          rating: player.rating,
+          delta,
+        });
+      }
+    }
+  }
+
+  out.sort((a, b) => b.delta - a.delta || b.rating - a.rating);
+  const seen = new Set<string>();
+  return out.filter((s) => {
+    const key = `${s.slotKey}:${s.playerId}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 3);
+}
+
+export function formatSigned(n: number): string {
+  if (n > 0) return `+${n}`;
+  return String(n);
 }
