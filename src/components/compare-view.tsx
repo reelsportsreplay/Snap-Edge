@@ -86,7 +86,7 @@ export function CompareView() {
           selectedId={play.id}
           onSelect={state.selectPlay}
           nameOf={(row) => row.play.name}
-          metaOf={(row) => `${row.play.formation} \u00b7 ${conceptById(row.play.concept).label}`}
+          metaOf={(row) => `${row.play.formation} · ${conceptById(row.play.concept).label}`}
           idOf={(row) => row.play.id}
         />
         <Group
@@ -128,7 +128,7 @@ export function CompareView() {
           selectedId={look.id}
           onSelect={state.selectLook}
           nameOf={(row) => row.look.name}
-          metaOf={(row) => `${row.look.front} \u00b7 ${coverageById(row.look.coverage).label}`}
+          metaOf={(row) => `${row.look.front} · ${coverageById(row.look.coverage).label}`}
           idOf={(row) => row.look.id}
         />
       </CallList>
