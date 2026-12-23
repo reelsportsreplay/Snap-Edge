@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Snap Edge — Coach guide</title>
+<style>
+  @page { size: letter; margin: 0.58in 0.68in 0.62in; }
+  @page:first { margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Liberation Sans", "DejaVu Sans", sans-serif;
+    color: #16211c;
+    background: #f3efe6;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  h1, h2, h3, .display {
+    font-family: "Liberation Serif", "DejaVu Serif", serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  p { margin: 0 0 0.45em; }
+  .cover {
+    width: 8.5in;
+    height: 11in;
+    background: #14201b;
+    color: #f3efe6;
+    padding: 0.85in 0.85in 0.75in;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover .bar {
+    width: 52px;
+    height: 6px;
+    background: #3d9a68;
+    border-radius: 99px;
+    margin: 18px 0 22px;
+  }
+  .kicker {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #9dbaa8;
+    margin: 0;
+  }
+  .cover h1 {
+    font-size: 78px;
+    line-height: 0.88;
+    color: #f3efe6;
+  }
+  .cover .lede {
+    max-width: 5.6in;
+    font-size: 16px;
+    line-height: 1.45;
+    color: #d7e3db;
+    margin-top: 18px;
+  }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 48px;
+  }
+  .cover-card {
+    border: 1px solid rgba(243, 239, 230, 0.18);
+    border-radius: 14px;
+    padding: 14px 16px 12px;
+  }
+  .cover-card strong {
+    display: block;
+    font-family: "Liberation Serif", serif;
+    font-size: 18px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .cover-card span { color: #c5d4cb; font-size: 12px; line-height: 1.4; display: block; }
+  .cover-foot {
+    position: absolute;
+    left: 0.85in;
+    right: 0.85in;
+    bottom: 0.7in;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    color: #9dbaa8;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .cover-foot b { color: #f3efe6; font-weight: 600; }
+  h2 {
+    font-size: 26px;
+    line-height: 1.05;
+    margin: 0 0 6px;
+  }
+  h3 {
+    font-size: 15px;
+    margin: 14px 0 4px;
+    color: #14201b;
+  }
+  .rule {
+    width: 36px;
+    height: 4px;
+    background: #1b6b45;
+    border-radius: 99px;
+    margin: 0 0 12px;
+  }
+  .section { page-break-before: always; }
+  .muted { color: #5c675f; }
+  ol.steps, ul.clean { margin: 0.2em 0 0.6em; padding-left: 1.15em; }
+  ol.steps li, ul.clean li { margin: 0 0 0.28em; }
+  .callout {
+    background: #14201b;
+    color: #f3efe6;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 0 12px;
+  }
+  .callout strong { color: #fff; }
+  .callout p { margin: 0; color: #d7e3db; }
+  .note {
+    background: #e4f2ea;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 8px 0 10px;
+  }
+  .warn {
+    background: #f8f1e6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin: 8px 0 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 10px;
+    font-size: 9.6pt;
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 6px 8px 6px 0;
+    border-bottom: 1px solid #e4dcd0;
+  }
+  th { color: #5c675f; font-weight: 600; font-size: 8.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 18px;
+  }
+  .pillrow { margin: 6px 0 8px; }
+  .pill {
+    display: inline-block;
+    background: #e4f2ea;
+    color: #1b6b45;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 9pt;
+    font-weight: 600;
+    margin: 0 4px 4px 0;
+  }
+  .pill.soft { background: #fbf9f4; color: #16211c; border: 1px solid #e4dcd0; }
+  .pill.warn { background: #f8f1e6; color: #8a5a28; }
+  .pill.bad { background: #f8ebe9; color: #8f3d34; }
+  .mock {
+    background: #14201b;
+    color: #f3efe6;
+    border-radius: 16px;
+    padding: 14px 16px 12px;
+    margin: 8px 0 4px;
+  }
+  .mock .pct {
+    font-family: "Liberation Serif", serif;
+    font-size: 42px;
+    line-height: 1;
+  }
+  .mock .sub { color: #c5d4cb; font-size: 11px; margin-top: 2px; }
+  .barline {
+    height: 7px;
+    background: rgba(243,239,230,0.16);
+    border-radius: 99px;
+    margin: 8px 0 10px;
+    overflow: hidden;
+  }
+  .barline span { display: block; height: 7px; width: 64%; background: #f3efe6; border-radius: 99px; }
+  .parts { width: 100%; font-size: 10pt; }
+  .parts td { border-bottom: 1px solid rgba(243,239,230,0.12); color: #e7eee9; padding: 3px 0; }
+  .parts td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .tiny { font-size: 8.5pt; color: #8a928c; }
+  .footer-mark {
+    margin-top: 14px;
+    font-size: 8.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8a928c;
+  }
+  code, .mono { font-family: "Liberation Mono", "DejaVu Sans Mono", ui-monospace, monospace; font-size: 8.6pt; }
+  .keep { page-break-inside: avoid; }
+  .toolbar { display: none; }
+  @media screen {
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    h1, h2, h3, .display {
+      font-family: Georgia, "Iowan Old Style", Palatino, serif;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #14201b;
+      padding: 10px 16px;
+    }
+    .toolbar a, .toolbar button {
+      color: #f3efe6;
+      background: transparent;
+      border: 1px solid rgba(243, 239, 230, 0.35);
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font: inherit;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .cover {
+      width: auto;
+      height: auto;
+      min-height: 0;
+      padding: 40px 22px 32px;
+    }
+    .cover h1 { font-size: clamp(64px, 16vw, 92px); }
+    .cover-grid { grid-template-columns: 1fr; }
+    .cover-foot { position: static; margin-top: 32px; }
+    section:not(.cover) {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 20px 4px;
+    }
+    .section { page-break-before: auto; }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media screen and (min-width: 760px) {
+    .cover { padding: 64px 56px 48px; }
+    .cover-grid { grid-template-columns: 1fr 1fr; }
+    .two { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    .toolbar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <a id="back" href="/">Back to the board</a>
+  <button type="button" onclick="window.print()">Print or save as PDF</button>
+</div>
+<script>
+(function () {
+  var hosts = { "preview.grok.genai.mil": 1, "preview.grok.mil": 1, "preview.grokgsac.com": 1 };
+  var match = /^\/(hds-[a-z0-9]+-\d+-[a-z0-9]+)(?=\/|$)/i.exec(location.pathname);
+  var prefix = hosts[location.hostname.toLowerCase()] && match ? "/" + match[1] : "";
+  var back = document.getElementById("back");
+  if (back) back.setAttribute("href", prefix + "/");
+})();
+</script>
+
+<section class="cover">
+  <p class="kicker">High school tackle · Flag</p>
+  <div class="bar"></div>
+  <h1>Snap<br>Edge</h1>
+  <p class="lede">A field guide for calling the matchup. How to compare plays and looks, rank the week, build a call sheet, and trust the number only as far as your own film.</p>
+  <div class="cover-grid">
+    <div class="cover-card"><strong>Matchup</strong><span>One play against one look, with the reasons behind the percentage.</span></div>
+    <div class="cover-card"><strong>Matrix</strong><span>Every play against every look, colored so the good calls jump.</span></div>
+    <div class="cover-card"><strong>Rank</strong><span>Best calls against the look you expect, tagged to the down.</span></div>
+    <div class="cover-card"><strong>Sheet</strong><span>A printable call sheet by situation, with notes and order.</span></div>
+  </div>
+  <div class="cover-foot">
+    <div><b>Coach guide</b><br>Planning aid. Not a prediction.</div>
+    <div>Roster · Library · Spreadsheets</div>
+  </div>
+</section>
+
+<section>
+  <p class="kicker" style="color:#1b6b45">Start here</p>
+  <h2>What you are looking at</h2>
+  <div class="rule"></div>
+  <p>Snap Edge is a game-planning board. You put in your names for plays, blitzes, and players. It estimates how that call holds up against a coverage, then lets you sort, sheet, and print it.</p>
+  <p>The big number is an <strong>estimated success rate on offense</strong>, or an <strong>estimated stop rate on defense</strong>. It starts from a built-in scheme chart and then moves for the things you set: team strength, front, pressure, weather, motion, situation, and the players you assign. It is a planning aid. It is not a forecast of Saturday.</p>
+
+  <h3>Six places</h3>
+  <p class="muted">On a laptop they sit in the left rail. On a phone or tablet they sit along the bottom.</p>
+  <table>
+    <thead><tr><th>Place</th><th>Use it when</th></tr></thead>
+    <tbody>
+      <tr><td>Matchup</td><td>You want one call against one look, and the breakdown of why.</td></tr>
+      <tr><td>Matrix</td><td>You want the whole install at a glance.</td></tr>
+      <tr><td>Rank</td><td>You already know their look and want the order to call.</td></tr>
+      <tr><td>Sheet</td><td>You are building the card you will carry.</td></tr>
+      <tr><td>Roster</td><td>You want to swap players and see the number move.</td></tr>
+      <tr><td>Library</td><td>You are naming plays, looks, or bringing in a spreadsheet.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Ten minutes, first time.</strong> Leave the sample install. Set Tackle or Flag, pick Offense, name the opponent, and drag the two strength sliders. Open Matchup, tap a play and a look, and read the card. Then open Sheet and hit Pull best 4 on one situation. That is the whole loop.</p>
+  </div>
+  <p>Everything you type is saved in this browser on this device. A different phone, a cleared browser, or Restore sample install will not keep those edits. Export from Library if you want a copy you can open in a spreadsheet.</p>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">The top of every screen</p>
+  <h2>Set the game before you call it</h2>
+  <div class="rule"></div>
+  <p>The bar across the top changes every percentage on the board. Set it once for the week, then only touch it when the situation or the weather changes.</p>
+  <table>
+    <thead><tr><th>Control</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Tackle / Flag</td><td>Filters the library to that game and shifts the chart. Flag lowers most inside runs and lifts quick game and jet. Switch back and the other install is still there.</td></tr>
+      <tr><td>Offense / Defense</td><td>Offense ranks your plays. Defense ranks your looks and shows a stop rate (100 minus their estimated success). The sheet you are looking at does not flip with this — each sheet has its own side.</td></tr>
+      <tr><td>Edge</td><td>Your strength minus theirs, shown as a single number. Positive means the chart leans your way.</td></tr>
+      <tr><td>Situation</td><td>Any down, or a specific spot: 1st & 10 through goal line, 2-minute, backed up, kickoff, punt. Tagged calls get a bump. Calls tagged for other downs get a small cut. Kickoff and punt hide normal plays in the matrix.</td></tr>
+      <tr><td>Opponent</td><td>A name. It prints on the call sheet. It does not change the math.</td></tr>
+      <tr><td>Our team</td><td>Slider from underdog −5 to favorite +5. Even is the middle.</td></tr>
+      <tr><td>Opponent</td><td>Slider from soft −5 to elite +5. A tougher opponent lowers your offensive success and raises your defensive stop rate.</td></tr>
+      <tr><td>Weather</td><td>Clear, rain, wind, cold, heat. Rain and wind hit throws, kicks, and returns hardest. Heat is a small drag on everything.</td></tr>
+      <tr><td>Motion</td><td>Turns motion on for the selected play. Man and press coverages give it more credit than zone. The card then writes the check you should expect.</td></tr>
+      <tr><td>Counting stats</td><td>Optional. Uses yards, catches, tackles, and sacks on the assigned players. Off until you want it. Ratings already move the number without this box.</td></tr>
+    </tbody>
+  </table>
+  <div class="note keep">
+    <strong>On a phone.</strong> Opponent, sliders, weather, motion, and counting stats are tucked under “Strength, weather, motion.” Open that before you trust a number on a small screen.
+  </div>
+  <p>Team strength never swings the chart by more than about eight points, even if you pin both sliders. It is a lean, not a rewrite.</p>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Matchup</p>
+  <h2>One play, one look</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <p>On offense the left list is <strong>Our plays</strong> and the right list is <strong>Their look</strong>. On defense those labels flip: left is the offense you expect, right is <strong>Our calls</strong>.</p>
+      <p>Every row already shows its percentage against the thing selected on the other side. Search by name, formation, concept, front, or coverage. Special teams sit in their own group under the plays.</p>
+      <p>Tap a row to lock it. The dark card in the middle is the call you are actually studying.</p>
+      <h3>How to read the card</h3>
+      <ul class="clean">
+        <li><strong>60% and up — Lean in.</strong> The chart likes it under these settings.</li>
+        <li><strong>48 to 59 — Even call.</strong> Fine, not a hammer.</li>
+        <li><strong>Under 48 — Caution.</strong> Have a check, or call something else.</li>
+      </ul>
+      <p>The badge is confidence, not quality. Estimated means you are still on the stock chart. Partial means your tags, weather, strength, or roster are in the mix. Detailed means you typed your own base rate for that play.</p>
+      <p><strong>Add to call sheet</strong> drops this call into the active sheet, on the block that matches the situation in the top bar. If the situation is “Any down,” it uses the first block.</p>
+    </div>
+    <div class="keep">
+      <div class="mock">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="sub">Estimated success</span>
+          <span class="pill">Partial</span>
+        </div>
+        <div class="pct">64%</div>
+        <div class="sub">Lean in</div>
+        <div class="barline"><span></span></div>
+        <div>Inside zone vs Nickel Cover 3</div>
+        <table class="parts">
+          <tr><td>Scheme chart</td><td class="r">50</td></tr>
+          <tr><td>Front (nickel)</td><td class="r">+2</td></tr>
+          <tr><td>Pressure (5-man)</td><td class="r">−5</td></tr>
+          <tr><td>Team strength</td><td class="r">+2</td></tr>
+          <tr><td>Our roster</td><td class="r">+4</td></tr>
+          <tr><td>Situation</td><td class="r">+4</td></tr>
+          <tr><td><strong>For us</strong></td><td class="r"><strong>64%</strong></td></tr>
+        </table>
+        <p class="sub" style="margin-top:8px;">Numbers above are an example of the breakdown, not a live call.</p>
+      </div>
+    </div>
+  </div>
+  <div class="warn keep">
+    <strong>If you see “No calls in this install.”</strong> You are on Flag and every play is tagged Tackle, or the library is empty. Switch the game type, or turn on “Show tackle and flag installs together” in Library, or add a play and a look.
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Matrix and Rank</p>
+  <h2>See the install, then order it</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div class="keep">
+      <h3>Matrix</h3>
+      <p>Rows are plays. Columns are defensive looks. The cell is the percentage <em>for you</em> — success if you are on offense, stop rate if you are on defense. Higher is always better for the side you selected.</p>
+      <p class="pillrow">
+        <span class="pill">64+</span>
+        <span class="pill soft">56–63</span>
+        <span class="pill soft">48–55</span>
+        <span class="pill warn">40–47</span>
+        <span class="pill bad">under 40</span>
+      </p>
+      <p>Sort rows by name, by best average across every look, or against one specific look. Tap a cell to jump back to Matchup with that play and that look already selected.</p>
+      <p>Kickoff and punt in the top bar swap the rows to special teams. Leave the situation on a normal down if the matrix looks empty of your offense.</p>
+    </div>
+    <div class="keep">
+      <h3>Rank</h3>
+      <p>On offense this is your best plays against one look. On defense it is your best calls against one offensive play. Change that opponent call in the menu at the top right of the list.</p>
+      <p><strong>Only calls tagged for this situation</strong> hides anything you did not tag for the down in the top bar. Leave it off while you are still building the library. Turn it on Friday, when the card should be short.</p>
+      <p>A “Tagged” chip means that call lists this down in the library. Open jumps to Matchup. Add puts it on the active call sheet for the current situation.</p>
+      <p>The list is already sorted, best first. If it says nothing matches, clear the tag filter or pick a different situation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Sheet</p>
+  <h2>Build the card you will carry</h2>
+  <div class="rule"></div>
+  <p>A call sheet is a stack of situations. Each situation holds an ordered list of calls, a note on each call, and the look or play you expect the other side to be in.</p>
+  <ol class="steps">
+    <li>Open <strong>Sheet</strong>. The sample week is already there. Use the chips across the top to switch sheets, or <strong>New sheet</strong>.</li>
+    <li>Name it, and choose Offense or Defense. That choice stays with the sheet. Rename it later by clicking the big title.</li>
+    <li>Each block has a label you can rewrite (“3rd & medium — boundary”) and a down-and-distance. Add more blocks with <strong>Add a situation</strong>. Arrows move a whole block up or down.</li>
+    <li>Set <strong>Expected look</strong> (on an offensive sheet) or <strong>Expected offense</strong> (on a defensive sheet). Pull best 4 uses that. If you leave it on “Use current selection,” it uses whatever is selected in Matchup.</li>
+    <li>Press <strong>Pull best 4</strong>. If the block already has calls, it asks you to confirm before it replaces them. <strong>Sort by rate</strong> reorders what is already there without adding new calls.</li>
+    <li>Add a single call from the menu at the bottom of the block. Write the check in the note: “Hot vs zero,” “Motion alert,” “Boundary only.”</li>
+    <li>Arrows on a call change the order you want the quarterback or signal-caller to see. The trash icon removes one call. Remove deletes the whole situation.</li>
+    <li><strong>Print</strong> opens the browser print dialog. The side menu, buttons, and top bar stay off the page. Save as PDF from that dialog if you want a copy of the card itself. Delete sheet asks you to confirm.</li>
+  </ol>
+  <div class="note keep">
+    <strong>The percentages on the sheet follow the top bar.</strong> Weather, strength, motion, and counting stats are live. Change the wind on Friday morning and the card updates before you print. The note you typed does not change.
+  </div>
+  <p>A call that says “Removed from library” was deleted after you put it on the sheet. Take it off, or put the play back.</p>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Roster</p>
+  <h2>Swap players and watch the edge move</h2>
+  <div class="rule"></div>
+  <p>Roster is personnel for the call you have selected, plus the other team’s bodies on the other side of that call. On offense you assign your players to the play and their defenders to the look. On defense it flips. Rating is still the general lever: 78 is average. The new fields are the one-on-one.</p>
+  <h3>Size and testing</h3>
+  <p>Every player card, yours or theirs, can hold height, weight, bench, squat, power clean, pro shuttle, and a 10-yard. Leave a box blank if you do not have the number. Blank is ignored. It is not a zero.</p>
+  <p>Switch the roster between Ours and the opponent. Add their end, tackle, corner, and back the same way you add yours. Height accepts 6'2" or 6-2. Lifts are pounds. Shuttle and 10-yard are seconds, and a smaller time is faster.</p>
+  <h3>One-on-ones</h3>
+  <p>Snap Edge pairs the left tackle with their end, the right tackle with the other end, interior with the tackle, the receiver with the corner, and the back with the linebacker. The matchup card adds a One-on-ones line, and Roster lists each pair in words.</p>
+  <p>A 6'0", 270-pound tackle against a 6'2", 200-pound end is a good run block: the tackle has the weight, and being shorter helps his leverage. That same end becomes a problem when you throw, if his 10-yard and shuttle are faster. Size helps protection a little. Speed decides the rush. If you never enter a 10-yard, Snap Edge does not invent one.</p>
+  <p>The total of those pairs is capped, so one body does not rewrite the scheme chart. Flag football cuts the size and strength piece and keeps the speed.</p>
+  <ol class="steps">
+    <li>Pick the play or the call at the top. The big percentage is the same matchup number, updated as you swap people.</li>
+    <li><strong>Better fits</strong> lists players who would raise that number by at least a point if you put them in an open slot. Press Use to take the suggestion. If the group is already the best fit, it says so.</li>
+    <li><strong>Auto-fill best available</strong> fills every slot with the highest-rated player who can play it, without using the same player twice. <strong>Clear group</strong> unassigns the call. It does not delete anyone from the roster.</li>
+    <li>Our alignment is left tackle, right tackle, interior, and the skill players. Their personnel is the group you are facing. Auto-fill their group uses only the opponent roster.</li>
+  </ol>
+  <h3>The roster cards</h3>
+  <p>Add player starts a new card at wide receiver, rating 75. Edit the name, number, position, and rating in place. Rating is the lever. <strong>78 is average</strong> and adds nothing. Each five points above or below 78 is about a point, and a point more if that position is the key player for the concept — the back on a run, the quarterback and receivers on a dropback, the linebacker against the run, the corner against the pass.</p>
+  <p>Yards, catches, tackles, and sacks do nothing until <strong>Counting stats</strong> is on in the top bar. Even then they only nudge the number, a few points at most, and only for players actually assigned to the call. A 1,000-yard back helps runs. Heavy tackle and sack totals help the stop rate.</p>
+  <p>Positions you can use: QB, RB, WR, TE, OL, DL, LB, CB, S, K, P, RET. A player only appears in a slot their position fits. Delete asks you to confirm, because that name comes off every call they were assigned to.</p>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Library</p>
+  <h2>Your names, not ours</h2>
+  <div class="rule"></div>
+  <p>The sample install is a starting language so the board is not empty. Rename those calls, copy one and edit it, or delete it. Delete always asks you to confirm. Copy makes a second call you can rename.</p>
+  <p><strong>Show tackle and flag installs together</strong> is for editing day. Leave it off during the week so Flag does not show your 21 personnel power.</p>
+
+  <div class="two">
+    <div class="keep">
+      <h3>New play</h3>
+      <ul class="clean">
+        <li><strong>Name.</strong> Whatever you call it in the meeting.</li>
+        <li><strong>Concept.</strong> This picks the row on the scheme chart. Inside zone, outside zone, power, counter, duo, draw, QB read, jet / sweep, screen, quick game, mesh, intermediate, shot, play action, RPO, trick, goal-line run, kickoff, punt, kick return, punt return, field goal.</li>
+        <li><strong>Formation and personnel.</strong> Free text. Personnel only changes the number when it looks heavy (21, 22, jumbo, wing) or empty (empty, 10, 5-wide).</li>
+        <li><strong>Motion name.</strong> Shown on the matchup card. It changes the math only when Motion is checked in the top bar.</li>
+        <li><strong>Base success.</strong> Leave blank to use the scheme chart. Type 1–99 when your film disagrees with the chart. That play is then marked Detailed.</li>
+        <li><strong>League.</strong> Tackle, Flag, or Both.</li>
+        <li><strong>Situations.</strong> Tap every down this call is built for. That is what Rank’s tag filter and the situation bump use.</li>
+      </ul>
+    </div>
+    <div class="keep">
+      <h3>New defensive look</h3>
+      <ul class="clean">
+        <li><strong>Name.</strong> Your call, not the coverage name, if they differ.</li>
+        <li><strong>Coverage.</strong> Cover 0 through Cover 6, Tampa 2, Prevent, Bear / goal line, Flag zone, Flag man, Flag press.</li>
+        <li><strong>Front.</strong> Free text. Words the chart notices: nickel or 4-2-5, dime, 3-3-5, 6-2, 5-3, bear, goal line. Anything else is treated as a 7-man box.</li>
+        <li><strong>Pressure.</strong> No extra, simulated, 5-man, 6-man, all-out. Extra rush hurts runs and deep shots and helps screens and quick game.</li>
+        <li><strong>League and situations.</strong> Same idea as a play. Tag the downs they actually show it.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="warn keep">
+    <strong>Restore sample install</strong> wipes your plays, looks, roster, sheets, and assignments and puts the sample back. It asks you to confirm. Export first if any of that work matters.
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">Spreadsheets</p>
+  <h2>Bring the install in from a file</h2>
+  <div class="rule"></div>
+  <p>In Library, under Spreadsheet, choose what the file is — Plays, Defensive looks, or Players — then Choose file. CSV and Excel (.xlsx, .xls) both work. The first row must be headers. You can also open “Or paste CSV,” paste the sheet, and press Import pasted rows.</p>
+  <p>Matching is by name, not by row order. A play named “Stick” updates the Stick you already have. It does not create a second one. Rows that fail are skipped, and the note at the top tells you how many and why.</p>
+  <p><strong>Download template</strong> gives a one-row example for whatever you selected in “Import as.” Export plays, Export looks, and Export roster download what you have now.</p>
+
+  <h3>Plays</h3>
+  <p class="mono">name, concept, formation, personnel, situations, motion, base, notes, league</p>
+  <p>Name and concept are required. Situations are separated with <span class="mono">|</span> or <span class="mono">;</span>, for example <span class="mono">3rd & medium|red zone</span>. Leave base empty to keep the scheme chart. League is tackle, flag, or both. If you omit league, the play is saved as both.</p>
+
+  <h3>Looks</h3>
+  <p class="mono">name, coverage, front, pressure, situations, notes, league</p>
+  <p>Name and coverage are required. Pressure can be blank (treated as no extra pressure), or words like “5-man,” “sim,” “blitz,” “all-out.”</p>
+
+  <h3>Players</h3>
+  <p class="mono">name, number, position, rating, yards, tackles, catches, sacks</p>
+  <p>Name and position are required. Position is QB, RB, WR, TE, OL, DL, LB, CB, S, K, P, or RET (KR and PR also work). Rating should be a number. Blank stats are treated as zero.</p>
+
+  <div class="note keep">
+    <strong>Concepts and coverages accept plain language.</strong> “Inside zone,” “IZ,” “mesh,” “RPO,” “boot,” “cover 3,” “quarters,” “tampa 2,” and “flag man” all map to the chart. If a row is skipped, the concept or coverage word was not recognized — use the template’s wording.
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">The number</p>
+  <h2>What the percentage is made of</h2>
+  <div class="rule"></div>
+  <p>Every result starts with a base. If you left Base success blank, that base is the scheme chart: a stock estimate for that concept against that coverage, before your team, your weather, or your roster. If you typed a base, your number replaces the chart and the modifiers still stack on top.</p>
+  <p>Then Snap Edge adds or subtracts, and shows each piece on the matchup card:</p>
+  <table>
+    <thead><tr><th>Line</th><th>Rough idea</th></tr></thead>
+    <tbody>
+      <tr><td>Front</td><td>A heavier box hurts the run and helps the dropback. Nickel and dime do the opposite. Bear coverage ignores this, because the coverage already prices the goal line.</td></tr>
+      <tr><td>Pressure</td><td>More rush, worse for power and shots, better for screens, draws, and quick game.</td></tr>
+      <tr><td>Package</td><td>Heavy personnel helps the run and hurts the deep ball. Empty does the reverse, by a point or two.</td></tr>
+      <tr><td>Flag or look fit</td><td>Flag rules discount inside runs and help the perimeter and quick game. A tackle coverage used in a flag game, or a flag coverage in a tackle game, gets a small cut.</td></tr>
+      <tr><td>Motion</td><td>About +1 in zone, more against man and press. Only while the Motion box is on, and not on kicks.</td></tr>
+      <tr><td>Team strength</td><td>The Edge number, capped. On defense the sign flips, because you want their offense to be worse.</td></tr>
+      <tr><td>Trench matchups</td><td>Left tackle versus end, and interior versus tackle. A 270-pound tackle on a 200-pound end helps the run. The end’s 10-yard and shuttle take it back when you throw.</td></tr>
+      <tr><td>Skill matchups</td><td>Receiver versus corner, and back versus linebacker. Speed and shuttle, plus height on throws.</td></tr>
+      <tr><td>Counting stats</td><td>A small extra, only when that box is on.</td></tr>
+      <tr><td>Weather</td><td>Zero when it is clear. Largest cuts are wind on kicks and deep balls, and rain on the same.</td></tr>
+      <tr><td>Situation</td><td>Plus if the call is tagged for this down. A cut if it is tagged only for other downs, or if the concept fights the down — a shot on the goal line, a run on 3rd and long.</td></tr>
+    </tbody>
+  </table>
+  <p>The final number is held between 8 and 92 so nothing reads as a certainty. On defense, “For us” is the stop rate: 100 minus the offense’s success after the same math.</p>
+  <div class="two">
+    <div class="note keep">
+      <strong>Estimated.</strong> Scheme chart only. You have not entered a base rate, and nothing else is set — no roster on the call, no tags, no weather, no strength, no situation.
+    </div>
+    <div class="note keep">
+      <strong>Partial or Detailed.</strong> Partial means the chart plus your settings. Detailed means the base rate is one you typed. Detailed is not “more accurate” unless the number you typed came from your film.
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <p class="kicker" style="color:#1b6b45">A week with it</p>
+  <h2>Sunday to Friday</h2>
+  <div class="rule"></div>
+  <ol class="steps">
+    <li><strong>Sunday.</strong> Set Tackle or Flag. Name the opponent. Set both strength sliders from the film you trust, not from the ranking site. Leave weather on Clear until you know the forecast.</li>
+    <li><strong>Install.</strong> In Library, rename the sample calls into your language, or import the spreadsheet. Tag each play and each look with the downs you actually call them. Leave base blank until a concept is clearly better or worse than the chart for your kids.</li>
+    <li><strong>Roster.</strong> Enter starters. Rate them honestly around 78. Auto-fill the calls you will live in, then check Better fits before you lock the card.</li>
+    <li><strong>Their menu.</strong> Add the coverages you saw on film as looks, with the front and the pressure they actually bring. One name per look you intend to call a check against.</li>
+    <li><strong>Rank.</strong> Set the situation, pick their most likely look, and read the top of the list. Open anything that surprises you and read the breakdown before you fall in love with it.</li>
+    <li><strong>Sheet.</strong> One sheet for offense, one for defense if you want both. For each situation, set the expected look and pull the best four. Rewrite the order so the first call is the one you want on first sound, not just the highest cell. Write the check in the note.</li>
+    <li><strong>Friday.</strong> Set rain or wind if it is real. Turn Motion on for the plays that depend on it. Print the sheet. On the sideline, Matchup is the place for a one-off: they spin to Cover 0, you tap it, you read Caution or Lean in before you signal.</li>
+  </ol>
+  <h3>What it will not do</h3>
+  <ul class="clean">
+    <li>It does not watch your film or know your opponent until you type them in.</li>
+    <li>It does not store a separate plan per opponent. The opponent name is a label. If you plan two games, export the library or be ready to edit the looks.</li>
+    <li>It does not share itself between two coaches’ phones. The board lives in the browser you are using.</li>
+    <li>A high percentage is not permission. If the breakdown is “scheme chart” and your base is blank, you are looking at a default. Override it.</li>
+  </ul>
+  <p class="footer-mark">Snap Edge · Call the matchup</p>
+</section>
+
+</body>
+</html>
