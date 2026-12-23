@@ -1,0 +1,41 @@
+Prompt:
+Build an interactive web app called Snap Edge for high school and flag football coaches.
+Snap Edge helps coaches compare their plays and blitzes against opposing looks and get estimated success percentages. It should feel practical and fast for real game planning.
+Core Features to Include
+Matchup Comparison Engine
+Coach can add their own offensive plays and defensive looks (using custom names/terminology).
+Compare any play vs. any defense and show an estimated success percentage.
+Support a full matrix view (all plays vs. all defenses).
+Rank plays by success rate against a selected defense.
+Team Strength Adjustment
+Allow a simple team-strength modifier (e.g., based on ranking or record) that slightly raises or lowers percentages.
+Personnel Features
+Let the coach swap players and see how success rates change.
+Suggest better player alignments or roles for a given situation.
+Call Sheet Builder
+Coach can build a call sheet by situation (3rd-and-medium, red zone, etc.).
+Pull in the best-ranked plays for each situation.
+Allow notes and ordering.
+Additional Factors
+Motion support (add motion and expected defensive adjustment).
+Weather adjustments (wind, rain, etc.).
+Special teams support (kickoffs, punts, returns).
+Player stats as an optional modifier (yards, tackles, etc.).
+Data Input
+Manual entry of plays, defenses, and player attributes.
+Support for importing from spreadsheets (CSV/Excel).
+Ability to start with limited data and still get base scheme probabilities.
+Confidence indicators when data is estimated vs. detailed.
+Both Sides of the Ball
+Offensive mode: best plays against expected defenses.
+Defensive mode: best blitzes/coverages against expected formations.
+Usability
+Clean, coach-friendly interface.
+Fast comparisons and sorting.
+Ability to save custom plays, defenses, and call sheets.
+Works well on desktop and tablet.
+Starting Point
+Use a simple rule-based engine for the percentages (base scheme rates + modifiers for team strength, personnel, weather, etc.). It does not need real historical data to function — start with sensible defaults that coaches can override.
+Goal
+Create a working, interactive prototype that a coach could actually use to compare plays, build a call sheet, and see personnel suggestions. Prioritize clarity and speed over complex visuals.
+Build the core comparison tool and call sheet first, then layer in the other features.
