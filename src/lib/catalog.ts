@@ -69,10 +69,10 @@ export const COVERAGES: CoverageInfo[] = [
 
 export const SITUATIONS: { id: SituationId; label: string; hint: string }[] = [
   { id: "1st10", label: "1st & 10", hint: "Openers" },
-  { id: "2ndMed", label: "2nd & medium", hint: "4\u20136 yards" },
+  { id: "2ndMed", label: "2nd & medium", hint: "4–6 yards" },
   { id: "2ndLong", label: "2nd & long", hint: "7+" },
-  { id: "3rdShort", label: "3rd & short", hint: "1\u20132" },
-  { id: "3rdMed", label: "3rd & medium", hint: "3\u20136" },
+  { id: "3rdShort", label: "3rd & short", hint: "1–2" },
+  { id: "3rdMed", label: "3rd & medium", hint: "3–6" },
   { id: "3rdLong", label: "3rd & long", hint: "7+" },
   { id: "redzone", label: "Red zone", hint: "Inside the 20" },
   { id: "goalline", label: "Goal line", hint: "Inside the 5" },
